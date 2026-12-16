@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# 生成物与大体积素材
+out/
+.tmp*
+tmp*
+dist/
+fnos/
+vibe_images/
+data/samples/
+data/redraw.json
+*.log
+*.tmp
+
+# 不纳入开源仓库的目录
+pindou-site/
+
+# 本地工具与私有配置
+.workbuddy/
+.workbuddy-ai/
+.wbapp_*.genie
+token.txt
+cloudbaserc.local.json
+
+# 编辑器与系统
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo

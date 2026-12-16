@@ -1,0 +1,10 @@
+{
+  "name": "ai-hunyuan",
+  "version": "1.0.0",
+  "description": "CloudBase server-side AI proxy (Hunyuan) for pindou-lab",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^3.18.3",
+    "axios": "^1.7.0"
+  }
+}

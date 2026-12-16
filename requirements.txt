@@ -1,0 +1,10 @@
+# pindou-lab 云端运行依赖
+# Python 3.11（容器基础镜像），版本区间保证 scipy / numpy / opencv 轮可用且互相兼容
+fastapi>=0.110,<1
+uvicorn[standard]>=0.27,<1
+python-multipart>=0.0.9,<1        # FastAPI 的 UploadFile / Form 依赖
+numpy>=1.26,<2.3
+Pillow>=10,<12
+scipy>=1.13,<2                    # cartoon.py 导向滤波后备 + cleanup.py/iron.py 的 ndimage
+requests>=2.31,<3                 # 生成式重绘 /images/edits 调用
+opencv-python-headless>=4.9,<5    # 卡通化 / 人像检测 / 抠图（无 GUI 依赖，体积更小）

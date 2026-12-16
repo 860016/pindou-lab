@@ -1,0 +1,5 @@
+{
+  "api_base": "https://your-openai-compatible-host/v1",
+  "api_key": "sk-...",
+  "model": "gpt-image-1"
+}
