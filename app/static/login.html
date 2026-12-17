@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#fffdf9" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='14' fill='%23fffdf9' stroke='%23eadfd6' stroke-width='2'/%3E%3Cg transform='rotate(-8 32 32)'%3E%3Ccircle cx='22.5' cy='22.5' r='10.5' fill='%23ff6b83'/%3E%3Ccircle cx='41.5' cy='22.5' r='10.5' fill='%23ffc247'/%3E%3Ccircle cx='22.5' cy='41.5' r='10.5' fill='%231fb8a6'/%3E%3Ccircle cx='41.5' cy='41.5' r='10.5' fill='%238b7cf6'/%3E%3Ccircle cx='22.5' cy='22.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='41.5' cy='22.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='22.5' cy='41.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='41.5' cy='41.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='19.2' cy='18.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='38.2' cy='18.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='19.2' cy='37.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='38.2' cy='37.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3C/g%3E%3C/svg%3E" />
+<title>登录 · 拼豆图纸实验室</title>
+<style>
+  :root{
+    --bg:#fffdf9; --glow-1:rgba(255,107,131,.14); --glow-2:rgba(31,184,166,.10); --glow-3:rgba(139,124,246,.08);
+    --card:#ffffff; --line:#eadfd6; --text:#2c2533; --text-2:#6b6472; --text-3:#9b919f;
+    --green:#ff6b83; --green-2:#e84f6c; --green-dim:rgba(255,107,131,.12);
+    --input-bg:#fffaf5; --input-line:#e6cdc4;
+    --shadow:0 18px 45px rgba(70,45,55,.10); --on-green:#ffffff;
+    --err:#c0392b; --err-bg:rgba(192,57,43,.08); --ok-bg:rgba(31,184,166,.10);
+    --fnos-1:#252032; --fnos-2:#4a3550;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#1c1725; --glow-1:rgba(255,107,131,.14); --glow-2:rgba(31,184,166,.08); --glow-3:rgba(139,124,246,.08);
+      --card:rgba(37,32,50,.92); --line:rgba(255,255,255,.10); --text:#f4eef8; --text-2:#bdb3cb; --text-3:#8d839d;
+      --green:#ff6b83; --green-2:#ff8fa2; --green-dim:rgba(255,107,131,.16);
+      --input-bg:rgba(52,45,69,.55); --input-line:rgba(255,107,131,.28);
+      --shadow:0 18px 50px rgba(0,0,0,.5); --on-green:#ffffff;
+      --err:#ff8a7a; --err-bg:rgba(255,138,122,.10); --ok-bg:rgba(31,184,166,.12);
+      --fnos-1:#2a2238; --fnos-2:#4a3145;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{min-height:100%}
+  body{
+    margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--text);background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px;
+    min-height:100vh;
+    background-image:
+      radial-gradient(600px 420px at 12% 8%,var(--glow-1),transparent 65%),
+      radial-gradient(520px 380px at 88% 18%,var(--glow-2),transparent 65%),
+      radial-gradient(520px 420px at 50% 100%,var(--glow-3),transparent 65%);
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center}
+  .card{
+    width:100%;max-width:400px;padding:30px 26px 24px;border-radius:22px;
+    background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .brand{display:flex;flex-direction:column;align-items:center;text-align:center;margin-bottom:22px}
+  .logo{
+    width:54px;height:54px;padding:4px;display:grid;grid-template-columns:1fr 1fr;gap:5px;
+    transform:rotate(-8deg);margin-bottom:14px;
+  }
+  .logo i{
+    display:block;border-radius:50%;position:relative;
+    border:.5px solid rgba(70,45,55,.12);
+    background:radial-gradient(circle at 34% 28%,#ffc8d1 0%,#ff6b83 55%,#e04766 100%);
+    box-shadow:0 1px 2px rgba(70,45,55,.20),inset 0 -1px 1px rgba(0,0,0,.14),inset 0 1px 1px rgba(255,255,255,.45);
+  }
+  .logo i::after{
+    content:"";position:absolute;left:24%;top:18%;width:22%;height:18%;border-radius:50%;
+    background:rgba(255,255,255,.75);
+  }
+  .logo i:nth-child(2){background:radial-gradient(circle at 34% 28%,#ffeab4 0%,#ffc247 55%,#eb9d13 100%)}
+  .logo i:nth-child(3){background:radial-gradient(circle at 34% 28%,#a6ece2 0%,#1fb8a6 55%,#0d8b7e 100%)}
+  .logo i:nth-child(4){background:radial-gradient(circle at 34% 28%,#cec6ff 0%,#8b7cf6 55%,#6454d9 100%)}
+  h1{font-size:20px;margin:0 0 6px;letter-spacing:.01em}
+  .sub{margin:0;font-size:12.5px;color:var(--text-2);line-height:1.6}
+  .gateway{margin-bottom:4px}
+  .btn{
+    width:100%;border:0;border-radius:13px;padding:12px 14px;font-size:14.5px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:transform .12s,box-shadow .15s,opacity .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn.fnos{
+    color:#fff;background:linear-gradient(120deg,var(--fnos-1),var(--fnos-2));
+    box-shadow:0 10px 22px rgba(37,32,50,.28);display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn.fnos:hover{box-shadow:0 12px 26px rgba(37,32,50,.36)}
+  .btn.primary{color:#fff;font-weight:700;background:linear-gradient(120deg,#ff6b83,#e84f6c)}
+  .btn.primary:hover{box-shadow:0 10px 22px rgba(255,107,131,.30)}
+  .fnos-hint{font-size:11.5px;color:var(--text-3);text-align:center;margin-top:8px;line-height:1.6}
+  .notice{
+    margin-bottom:14px;padding:10px 12px;border-radius:11px;font-size:12px;line-height:1.65;
+    background:#fff7e8;border:1px solid #f0dfc0;color:#7a5312;
+  }
+  .notice b{display:block;margin-bottom:2px;color:#8a5a12;font-size:12.5px}
+  .divider{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--text-3);font-size:11.5px}
+  .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+  form{display:flex;flex-direction:column;gap:12px}
+  label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-2)}
+  input{
+    width:100%;padding:11px 12px;border-radius:11px;border:1px solid var(--input-line);background:var(--input-bg);
+    color:var(--text);font-size:14px;font-family:inherit;outline:none;transition:border-color .15s,box-shadow .15s;
+  }
+  input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-dim)}
+  .msg{
+    display:none;margin-top:14px;padding:9px 12px;border-radius:10px;font-size:12.5px;line-height:1.6;
+    background:var(--err-bg);color:var(--err);
+  }
+  .msg.on{display:block}
+  .msg.ok{background:var(--ok-bg);color:var(--green-2)}
+  .foot{margin:18px 0 0;font-size:11px;color:var(--text-3);text-align:center;line-height:1.7}
+  .foot a{color:var(--text-3);text-decoration:none}
+  .foot a:hover{color:var(--green-2)}
+  .site-foot{margin-top:16px;text-align:center;font-size:11px;color:var(--text-3);line-height:1.9;max-width:400px}
+  .site-foot a{color:var(--text-3);text-decoration:none;transition:color .15s}
+  .site-foot a:hover{color:var(--green-2)}
+  .site-foot .sf-line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+  .site-foot .sf-label{opacity:.65}
+  .site-foot .sf-line a{font-weight:600}
+  .site-foot .sf-official a{color:var(--green-2)}
+  .site-foot .sf-official a:hover{text-decoration:underline}
+  .site-foot .sf-sep{opacity:.45}
+  .site-foot .sf-ver{margin-top:3px;opacity:.75;font-size:10.5px;letter-spacing:.02em}
+  @media (prefers-color-scheme: dark){
+    .notice{background:rgba(255,194,71,.10);border-color:rgba(255,194,71,.28);color:#ffd98a}
+    .notice b{color:#ffe3a6}
+  }
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="page">
+<main class="card">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <h1>拼豆图纸实验室</h1>
+    <p class="sub" id="subtitle">登录后开始生成你的拼豆图纸</p>
+  </div>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <div class="gateway" id="gatewayBox" hidden>
+    <button class="btn fnos" id="fnosBtn" type="button">使用飞牛账号一键登录</button>
+    <div class="fnos-hint" id="fnosHint">已检测到飞牛 NAS 登录态，无需输入密码</div>
+    <div class="divider" id="gatewayDivider"><span>或使用本地账号</span></div>
+  </div>
+
+  <form id="setupForm" hidden autocomplete="off">
+    <label>用户名
+      <input id="setupUser" name="username" type="text" maxlength="32" placeholder="例如 admin" autocomplete="username" required />
+    </label>
+    <label>密码
+      <input id="setupPass" name="password" type="password" minlength="6" placeholder="至少 6 位" autocomplete="new-password" required />
+    </label>
+    <label>确认密码
+      <input id="setupPass2" type="password" minlength="6" placeholder="再输入一次" autocomplete="new-password" required />
+    </label>
+    <button class="btn primary" id="setupBtn" type="submit">创建管理员账号并进入</button>
+  </form>
+
+  <form id="loginForm" hidden>
+    <label>用户名
+      <input id="loginUser" name="username" type="text" maxlength="32" placeholder="输入用户名" autocomplete="username" required />
+    </label>
+    <label>密码
+      <input id="loginPass" name="password" type="password" placeholder="输入密码" autocomplete="current-password" required />
+    </label>
+    <button class="btn primary" id="loginBtn" type="submit">登录</button>
+  </form>
+
+  <div class="msg" id="msg" role="alert"></div>
+  <p class="foot" id="foot">登录状态保存在本机，30 天内免重复登录</p>
+</main>
+
+<footer class="site-foot">
+  <div class="sf-line sf-official">
+    <span class="sf-label">官网</span>
+    <a href="https://pd.bestu.top" target="_blank" rel="noopener">https://pd.bestu.top</a>
+    <span class="sf-sep">·</span>
+    <span>拼豆入门指南与在线试拼</span>
+  </div>
+  <div class="sf-line">
+    <span class="sf-label">友链</span>
+    <a data-promo="bestnav" href="https://nav.bestu.top/?utm_source=pindou-lab&utm_medium=login&utm_campaign=bestnav" target="_blank" rel="noopener sponsored" title="BestNav：开源自托管的浏览器首页与智能控制台，支持飞牛 / 群晖 / Docker 一键部署">BestNav Pro · 浏览器首页与智能控制台</a>
+  </div>
+  <div class="sf-ver">拼豆图纸实验室 · 版本 v<span id="appVer">1.2.7</span></div>
+</footer>
+</div>
+
+<script>
+(function () {
+  const BASE = (window.__BASE__ || "").replace(/\/$/, "");
+  const $ = (s) => document.querySelector(s);
+  const msg = $("#msg");
+  let methods = null;
+
+  function showMsg(text, ok) {
+    msg.textContent = text || "";
+    msg.className = "msg" + (text ? " on" : "") + (ok ? " ok" : "");
+  }
+  function safeNext() {
+    const nxt = new URLSearchParams(location.search).get("next");
+    if (nxt && nxt.startsWith("/") && !nxt.startsWith("//") && (!BASE || nxt === BASE || nxt.startsWith(BASE + "/"))) {
+      return nxt;
+    }
+    return BASE + "/";
+  }
+  async function post(path, body) {
+    const r = await fetch(BASE + path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    let data = {};
+    try { data = await r.json(); } catch (e) { /* 非 JSON 响应 */ }
+    if (!r.ok) throw new Error(data.error || data.detail || ("请求失败（" + r.status + "）"));
+    return data;
+  }
+  function busy(btn, on, textWhenBusy) {
+    if (!btn) return;
+    if (on) { btn.dataset.label = btn.textContent; btn.disabled = true; btn.textContent = textWhenBusy; }
+    else { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
+  }
+
+  async function boot() {
+    const verEl = $("#appVer");
+    if (verEl && window.__VERSION__) verEl.textContent = window.__VERSION__;
+    try {
+      const r = await fetch(BASE + "/api/auth/methods");
+      methods = await r.json();
+    } catch (e) {
+      showMsg("无法连接服务，请确认应用已启动");
+      $("#loginForm").hidden = false;
+      return;
+    }
+    const gw = methods.gateway || {};
+    const isFnos = methods.deploy === "fnos";
+    const hasLocal = !!methods.has_local;
+    const notice = $("#notice");
+    const dividerText = $("#gatewayDivider").querySelector("span");
+    function showNotice(title, text) {
+      notice.textContent = "";
+      const b = document.createElement("b");
+      b.textContent = title;
+      notice.appendChild(b);
+      notice.appendChild(document.createTextNode(text));
+      notice.hidden = false;
+    }
+    if (isFnos && gw.available) {
+      $("#gatewayBox").hidden = false;
+      $("#fnosBtn").textContent = "使用飞牛账号一键登录（" + (gw.username || "飞牛用户") + "）";
+    }
+    if (methods.needs_setup) {
+      // 首次使用且允许创建管理员：Docker 首次访问 / 飞牛本机回环 / 飞牛管理员经网关访问
+      $("#setupForm").hidden = false;
+      $("#loginForm").hidden = true;
+      if (isFnos && gw.available) {
+        dividerText.textContent = "或创建本地管理员账号";
+        $("#subtitle").textContent = "首次使用：创建本地管理员，或直接用飞牛账号一键登录";
+      } else {
+        $("#subtitle").textContent = "首次使用：先创建一个管理员账号";
+      }
+      setTimeout(() => $("#setupUser").focus(), 60);
+    } else if (!hasLocal && gw.available) {
+      // 已通过飞牛网关识别身份，但还没有本地账号（非飞牛管理员时不允许创建本地管理员）：
+      // 直接一键登录即可，首次登录会自动创建账号
+      $("#setupForm").hidden = true;
+      $("#loginForm").hidden = true;
+      $("#gatewayDivider").hidden = true;
+      $("#subtitle").textContent = "首次使用：点击上方按钮用飞牛账号登录，会自动创建账号";
+      $("#fnosHint").textContent = "首次登录会自动创建账号，无需另外注册或输入密码";
+    } else if (isFnos && !gw.available && !hasLocal) {
+      // 飞牛直装 + 局域网直连：不传递飞牛登录态，且禁止匿名创建管理员
+      $("#setupForm").hidden = true;
+      $("#loginForm").hidden = true;
+      $("#subtitle").textContent = "飞牛直装版 · 请从飞牛桌面入口打开";
+      showNotice(
+        "请从飞牛桌面图标进入",
+        "当前是局域网直连端口，飞牛 NAS 不会把登录态传给这个端口；为防止同网段伪造身份，这里不能用飞牛账号一键登录。请在飞牛桌面点击「拼豆图纸实验室」图标进入，或使用本地账号密码。"
+      );
+    } else {
+      $("#loginForm").hidden = false;
+      $("#setupForm").hidden = true;
+      dividerText.textContent = "或使用本地账号";
+      if (isFnos && !gw.available) {
+        $("#subtitle").textContent = "局域网直连：请使用本地账号密码登录";
+        showNotice(
+          "飞牛账号一键登录仅支持从飞牛桌面图标进入",
+          "局域网直连不携带飞牛登录态，这里只接受已创建的本地账号。如需飞牛免密登录，请从飞牛桌面入口进入；若用反向代理，代理需指向飞牛统一网关地址（保留 /app/pindou-lab 前缀），直接反代到本端口也无法使用飞牛登录。"
+        );
+      } else {
+        $("#subtitle").textContent = gw.available
+          ? "使用飞牛账号一键登录，或输入本地账号密码"
+          : "请输入账号密码登录";
+      }
+      setTimeout(() => $("#loginUser").focus(), 60);
+    }
+  }
+
+  $("#fnosBtn").addEventListener("click", async () => {
+    const btn = $("#fnosBtn");
+    busy(btn, true, "正在登录…");
+    showMsg("");
+    try {
+      await post("/api/auth/fnos", {});
+      location.href = safeNext();
+    } catch (e) {
+      showMsg(e.message);
+      busy(btn, false);
+    }
+  });
+
+  $("#setupForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const username = $("#setupUser").value.trim();
+    const p1 = $("#setupPass").value, p2 = $("#setupPass2").value;
+    if (!username) return showMsg("请输入用户名");
+    if (p1.length < 6) return showMsg("密码至少 6 位");
+    if (p1 !== p2) return showMsg("两次输入的密码不一致");
+    const btn = $("#setupBtn");
+    busy(btn, true, "正在创建…");
+    showMsg("");
+    try {
+      await post("/api/auth/setup", { username, password: p1 });
+      location.href = safeNext();
+    } catch (e) {
+      showMsg(e.message);
+      busy(btn, false);
+    }
+  });
+
+  $("#loginForm").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const username = $("#loginUser").value.trim();
+    const password = $("#loginPass").value;
+    if (!username || !password) return showMsg("请输入用户名和密码");
+    const btn = $("#loginBtn");
+    busy(btn, true, "正在登录…");
+    showMsg("");
+    try {
+      await post("/api/auth/login", { username, password });
+      location.href = safeNext();
+    } catch (e) {
+      showMsg(e.message);
+      busy(btn, false);
+    }
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>

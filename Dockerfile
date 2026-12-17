@@ -2,10 +2,11 @@
 # 基础镜像选 slim，减少体积与攻击面；Python 3.11 与 requirements.txt 中的科学计算轮兼容
 FROM python:3.11-slim
 
-# 容器无需交互，关闭 Python 缓冲让日志实时输出
+# 容器无需交互，关闭 Python 缓冲让日志实时输出；Docker 部署不启用飞牛一键登录
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_NO_CACHE_DIR=1 \
+    PINDou_DEPLOY=docker
 
 WORKDIR /app
 

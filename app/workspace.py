@@ -2,13 +2,15 @@
 
 两种运行形态共用同一套代码：
 
-- 默认模式：会话、预览等直接落在 DATA_ROOT；
-- 若上层注入用户上下文：每个用户一个工作区 ``DATA_ROOT/users/<user_id>/``，
-  会话文件、校准值与豆仓都在里面，互不可见。
+- 未登录 / 关闭鉴权（PINDou_AUTH_MODE=none）：会话、预览等直接落在 DATA_ROOT，
+  与历史版本行为一致；
+- 已登录：每个用户一个工作区 ``DATA_ROOT/users/<user_id>/``，会话文件、
+  校准值（calibration/*.csv）与豆仓（stock.json）都在里面，互不可见。
 
 DATA_ROOT 由环境变量 ``PINDou_DATA_DIR`` 指定：
-- 容器部署：``/data``（挂卷）；
-- 本地开发 / 未设置时：仓库的 ``out/`` 目录。
+- 飞牛 FPK：``${TRIM_PKGVAR}``（升级保留）；
+- Docker：``/data``（挂卷）；
+- 本地开发 / 云端未设置时：仓库的 ``out/`` 目录。
 
 网关前缀（如 ``/app/pindou-lab``）通过 ``base_path`` 上下文变量传给 URL 生成函数，
 这样接口返回的图片地址在直连端口和统一网关下都是可访问的。

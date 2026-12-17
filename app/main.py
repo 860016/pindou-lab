@@ -9,16 +9,18 @@ import asyncio
 import io
 import json
 import os
+import re
 import time
 import uuid
 from pathlib import Path
 
 import numpy as np
 from fastapi import FastAPI, File, Form, Query, Request, UploadFile
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import workspace
+from . import auth, workspace
+from .auth import AuthMiddleware
 
 from .core.export import render_svg
 from .core.gridops import color_counts, used_indices
@@ -35,36 +37,30 @@ OUT.mkdir(exist_ok=True)
 # 熨烫渲染逻辑的版本号：改动 core/iron.py 的绘制方式时加一，让服务端的基准图缓存失效
 IRON_RENDER_VERSION = 2
 
+# 应用版本号（页面底部展示）：优先 PINDou_VERSION 环境变量 → FPK 包内 manifest → 此处兜底
+APP_VERSION = "1.2.7"
+
+
+def app_version() -> str:
+    env = (os.environ.get("PINDou_VERSION") or "").strip()
+    if env:
+        return env.lstrip("vV")
+    for parent in Path(__file__).resolve().parents[1:4]:
+        mf = parent / "manifest"
+        if mf.is_file():
+            try:
+                for line in mf.read_text(encoding="utf-8").splitlines():
+                    m = re.match(r"\s*version\s*[=:]\s*(\S+)", line)
+                    if m:
+                        return m.group(1).strip("\"'")
+            except OSError:
+                pass
+    return APP_VERSION
+
 app = FastAPI(title="拼豆图纸实验室")
-
-# 统一网关前缀剥离：只处理 URL 前缀，不涉及任何鉴权
-GATEWAY_PREFIX = (os.environ.get("PINDou_GATEWAY_PREFIX") or "").rstrip("/")
-
-
-class PrefixMiddleware:
-    def __init__(self, app):
-        self.app = app
-
-    async def __call__(self, scope, receive, send):
-        if scope.get("type") != "http":
-            await self.app(scope, receive, send)
-            return
-        path = scope.get("path") or "/"
-        prefix = ""
-        if GATEWAY_PREFIX and (path == GATEWAY_PREFIX or path.startswith(GATEWAY_PREFIX + "/")):
-            prefix = GATEWAY_PREFIX
-            path = path[len(GATEWAY_PREFIX):] or "/"
-        scope = dict(scope)
-        scope["path"] = path
-        scope["raw_path"] = path.encode("utf-8")
-        token = workspace.set_base_path(prefix)
-        try:
-            await self.app(scope, receive, send)
-        finally:
-            workspace.reset_base_path(token)
-
-
-app.add_middleware(PrefixMiddleware)
+# 最外层中间件：统一网关前缀剥离 + 登录校验（/out 下的用户文件也由它保护）
+app.add_middleware(AuthMiddleware)
+app.include_router(auth.router)
 app.mount("/static", StaticFiles(directory=ROOT / "app" / "static"), name="static")
 
 # ---------- 生成并发控制 ----------
@@ -110,10 +106,11 @@ async def run_cpu(fn, *args):
 
 
 def _serve_html(filename: str) -> Response:
-    """返回单页 HTML，并把当前访问前缀注入页面（直连端口为空，统一网关为 /app/pindou-lab）。"""
+    """返回单页 HTML，并把当前访问前缀与版本号注入页面（直连端口为空，统一网关为 /app/pindou-lab）。"""
     html = (ROOT / "app" / "static" / filename).read_text(encoding="utf-8")
     base = workspace.base_path()
-    inject = f'<script>window.__BASE__ = {json.dumps(base)};</script>'
+    inject = (f'<script>window.__BASE__ = {json.dumps(base)};'
+              f'window.__VERSION__ = {json.dumps(app_version())};</script>')
     html = html.replace("<head>", "<head>\n" + inject, 1)
     if base:
         # 静态写死的站内链接同步补前缀（JS 里的地址由前端按 __BASE__ 拼接）
@@ -129,16 +126,44 @@ def index():
     return _serve_html("index.html")
 
 
+@app.get("/login")
+def login_page():
+    return _serve_html("login.html")
+
+
 @app.get("/out/{rest:path}")
 def serve_out(rest: str):
     """/out 访问：榜单素材公开；用户文件（users/<id>/<name>）只允许本人读取。"""
     rest = rest.replace("\\", "/")
-    if not rest or "/" in rest or rest.startswith("."):
+    if rest == "bench.html" or (rest.startswith("bench_") and rest.endswith(".png")):
+        base_dir = OUT.resolve()
+        p = (base_dir / rest).resolve()
+        if base_dir in p.parents and p.is_file():
+            return FileResponse(p)
         return JSONResponse({"error": "文件不存在"}, status_code=404)
-    base_dir = workspace.DATA_ROOT.resolve()
-    p = (base_dir / rest).resolve()
-    if base_dir in p.parents and p.is_file():
-        return FileResponse(p)
+
+    if rest.startswith("users/"):
+        parts = rest.split("/", 2)
+        if len(parts) != 3:
+            return JSONResponse({"error": "文件不存在"}, status_code=404)
+        _, uid_s, name = parts
+        cur = workspace.current_user()
+        if not uid_s.isdigit() or not name or "/" in name or name.startswith("."):
+            return JSONResponse({"error": "文件不存在"}, status_code=404)
+        if cur is None or int(uid_s) != cur:
+            return JSONResponse({"error": "文件不存在"}, status_code=404)
+        ubase = workspace.user_dir(int(uid_s)).resolve()
+        p = (ubase / name).resolve()
+        if ubase in p.parents and p.is_file():
+            return FileResponse(p)
+        return JSONResponse({"error": "文件不存在"}, status_code=404)
+
+    # 关闭鉴权（PINDou_AUTH_MODE=none）时兼容旧版根目录文件
+    if workspace.current_user() is None and auth.AUTH_MODE == "none":
+        dbase = workspace.DATA_ROOT.resolve()
+        p = (dbase / rest).resolve()
+        if dbase in p.parents and p.is_file():
+            return FileResponse(p)
     return JSONResponse({"error": "文件不存在"}, status_code=404)
 
 

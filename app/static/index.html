@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#fffdf9" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='14' fill='%23fffdf9' stroke='%23eadfd6' stroke-width='2'/%3E%3Ccircle cx='21' cy='21' r='9' fill='%23ff6b83'/%3E%3Ccircle cx='43' cy='21' r='9' fill='%23ffc247'/%3E%3Ccircle cx='21' cy='43' r='9' fill='%231fb8a6'/%3E%3Ccircle cx='43' cy='43' r='9' fill='%238b7cf6'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='1' y='1' width='62' height='62' rx='14' fill='%23fffdf9' stroke='%23eadfd6' stroke-width='2'/%3E%3Cg transform='rotate(-8 32 32)'%3E%3Ccircle cx='22.5' cy='22.5' r='10.5' fill='%23ff6b83'/%3E%3Ccircle cx='41.5' cy='22.5' r='10.5' fill='%23ffc247'/%3E%3Ccircle cx='22.5' cy='41.5' r='10.5' fill='%231fb8a6'/%3E%3Ccircle cx='41.5' cy='41.5' r='10.5' fill='%238b7cf6'/%3E%3Ccircle cx='22.5' cy='22.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='41.5' cy='22.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='22.5' cy='41.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='41.5' cy='41.5' r='3.1' fill='%23f4e7dc'/%3E%3Ccircle cx='19.2' cy='18.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='38.2' cy='18.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='19.2' cy='37.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3Ccircle cx='38.2' cy='37.8' r='1.9' fill='%23fff' opacity='.7'/%3E%3C/g%3E%3C/svg%3E" />
 <title>拼豆图纸实验室 · Bead Pattern Lab</title>
 <style>
   /* ===== 双主题变量：默认白底（light），可切换到黑底（dark） ===== */
@@ -94,10 +94,20 @@
     display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:2px;
     transform:rotate(-8deg);
   }
-  .logo i{background:var(--logo-dot);border-radius:50%;display:block;transition:background .3s;box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)}
-  .logo i:nth-child(2){background:#ffc247}
-  .logo i:nth-child(3){background:#1fb8a6}
-  .logo i:nth-child(4){background:#8b7cf6}
+  .logo i{
+    display:block;border-radius:50%;position:relative;
+    border:.5px solid rgba(70,45,55,.12);
+    background:radial-gradient(circle at 34% 28%,#ffc8d1 0%,var(--logo-dot) 55%,#e04766 100%);
+    box-shadow:0 1px 2px rgba(70,45,55,.20),inset 0 -1px 1px rgba(0,0,0,.14),inset 0 1px 1px rgba(255,255,255,.45);
+    transition:background .3s;
+  }
+  .logo i::after{
+    content:"";position:absolute;left:24%;top:18%;width:22%;height:18%;border-radius:50%;
+    background:rgba(255,255,255,.75);
+  }
+  .logo i:nth-child(2){background:radial-gradient(circle at 34% 28%,#ffeab4 0%,#ffc247 55%,#eb9d13 100%)}
+  .logo i:nth-child(3){background:radial-gradient(circle at 34% 28%,#a6ece2 0%,#1fb8a6 55%,#0d8b7e 100%)}
+  .logo i:nth-child(4){background:radial-gradient(circle at 34% 28%,#cec6ff 0%,#8b7cf6 55%,#6454d9 100%)}
   h1{font-size:16px;font-weight:600;letter-spacing:.2px}
   .sub{font-size:12px;color:var(--text-2)}
   .topbar-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
@@ -339,6 +349,7 @@
   .site-footer .friend-links{margin-top:2px;font-size:11px;color:var(--text-3)}
   .site-footer .friend-links span{margin-right:8px;opacity:.7}
   .site-footer .friend-links a{font-weight:500}
+  .site-footer .app-ver{margin-top:5px;font-size:10.5px;opacity:.8;letter-spacing:.02em}
   .spinner{
     width:26px;height:26px;border:2px solid var(--track);border-top-color:var(--green);
     border-radius:50%;animation:spin .8s linear infinite;display:none;
@@ -722,6 +733,10 @@
   <div class="topbar-actions">
     <div class="pill">MARD / Hama / Perler / Artkal 真实色卡</div>
     <a class="toplink" href="/out/bench.html" target="_blank" rel="noopener" title="档位消融榜单：原图↔各档位对照 + 指标表（本工程内部基准，非竞品横评）"><span class="ico">◈</span>基准榜单</a>
+    <span class="user-chip" id="userChip" style="display:none" title="当前登录账号">
+      <span class="uc-dot"></span><span id="userName"></span>
+      <button id="logoutBtn" type="button" title="退出登录">退出</button>
+    </span>
     <button class="theme-toggle" id="themeToggle" title="切换白/黑主题" aria-label="切换主题">☾</button>
   </div>
 </div>
@@ -981,6 +996,21 @@
   </div>
 </div>
 
+<!-- 页脚友链：仅网页端（小程序端不使用本页） -->
+<footer class="site-footer">
+  <div class="official-site">
+    <span>官网</span>
+    <a href="https://pd.bestu.top" target="_blank" rel="noopener">https://pd.bestu.top</a>
+    <span class="sep">·</span>
+    <span>拼豆入门指南与在线试拼</span>
+  </div>
+  <div class="friend-links">
+    <span>友链</span>
+    <a data-promo="bestnav" href="https://nav.bestu.top/?utm_source=pindou-lab&utm_medium=footer&utm_campaign=bestnav" target="_blank" rel="noopener sponsored" title="BestNav：开源自托管的浏览器首页与智能控制台，支持飞牛 / 群晖 / Docker 一键部署">BestNav Pro · 浏览器首页与智能控制台</a>
+  </div>
+  <div class="app-ver">拼豆图纸实验室 · 版本 v<span id="appVer">1.2.7</span></div>
+</footer>
+
 <div class="modal" id="modal">
   <div class="sheet">
     <div class="sheet-head">
@@ -1095,10 +1125,15 @@ window.fetch = (input, init) => {
   if (typeof url === "string" && url.startsWith("/") && BASE && !url.startsWith(BASE + "/")) {
     url = BASE + url;
   }
-  return _rawFetch(url, init);
+  return _rawFetch(url, init).then(r => {
+    if (r.status === 401 && !String(url).includes("/api/auth/")) {
+      location.href = BASE + "/login";
+    }
+    return r;
+  });
 };
 let file = null, last = null;
-// 当前作品是否来自可配置的推广示例：仅用于决定结果区是否显示推广出口
+// 当前作品是否来自品牌联名示例（例如 BestNav）：仅用于决定结果区是否显示推广出口
 let filePromo = null;
 
 // 文件名来自本机文件，可能含 <>&" 等字符；塞进 innerHTML 前必须转义，避免破坏结构
@@ -1179,16 +1214,25 @@ async function setFile(f, promo = null) {
 
 // ===== 空状态画廊：示例一键载入 + 最近生成历史（全部存在本机浏览器） =====
 const EXAMPLES = [
-  { id:"logo",     label:"图形 Logo", src:BASE + "/static/examples/logo_src.jpg",     tip:"图形素材 · 建议 58 格" },
+  { id:"logo",     label:"BestNav 导航", src:BASE + "/static/examples/logo_src.jpg",     tip:"品牌广告 · 建议 58 格", promo:"bestnav" },
   { id:"portrait", label:"人像照片",     src:BASE + "/static/examples/portrait_src.jpg", tip:"写实人像 · 区域管线" },
   { id:"cat",      label:"宠物",         src:BASE + "/static/examples/cat_src.jpg",      tip:"毛发细节 · 区域管线" },
   { id:"sneaker",  label:"物品 / 鞋",    src:BASE + "/static/examples/sneaker_src.jpg",  tip:"多色物品 · 直转" },
   { id:"anime",    label:"动漫 / 重绘",  src:BASE + "/static/examples/anime_src.jpg",    tip:"插画 · I 重绘" },
 ];
 
-// ===== 可选推广位（默认关闭）=====
-// 部署方可在页面里提前设置 window.PROMO = { key: { badge, url, text, cta } } 启用。
-const PROMO_DEFAULT = {};
+// ===== 品牌联名推广位（BestNav）=====
+// 仅示例卡角标、示例生成结果区提示、页脚友链三处；部署方可覆盖：
+//   在页面里提前设置 window.PROMO = { bestnav: false } 可关闭全部 BestNav 推广位
+//   window.PROMO = { bestnav: { url: "..." } } 只替换链接
+const PROMO_DEFAULT = {
+  bestnav: {
+    badge: "品牌示例",
+    url: "https://nav.bestu.top/?utm_source=pindou-lab&utm_medium=example&utm_campaign=bestnav",
+    text: "原图来自 BestNav 品牌广告 · 同款图纸可一键复现",
+    cta: "了解 BestNav →",
+  },
+};
 const PROMO = Object.keys(PROMO_DEFAULT).reduce((acc, k) => {
   const custom = window.PROMO && k in window.PROMO ? window.PROMO[k] : undefined;
   if (custom === false) { acc[k] = null; return acc; }
@@ -1197,6 +1241,7 @@ const PROMO = Object.keys(PROMO_DEFAULT).reduce((acc, k) => {
     : PROMO_DEFAULT[k];
   return acc;
 }, {});
+// 关闭时同步移除页面上的静态推广位（如页脚友链）
 document.querySelectorAll("[data-promo]").forEach(el => {
   if (!PROMO[el.dataset.promo]) el.remove();
 });
@@ -1317,6 +1362,26 @@ $("#clearHistory").onclick = () => {
   if (!confirm("清空本机保存的全部生成历史？当前图纸不受影响。")) return;
   saveHistory([]); renderHistory(); toast("历史已清空");
 };
+
+// ===== 当前登录用户：顶栏显示账号名 + 退出登录 =====
+async function initUserChip(){
+  try{
+    const r = await fetch("/api/auth/me");
+    if (!r.ok) return;
+    const d = await r.json();
+    const u = d.user || d;
+    if (!u) return;
+    $("#userName").textContent = u.display_name || u.username || "";
+    $("#userChip").style.display = "inline-flex";
+  }catch(e){ /* 顶部胶囊只是辅助信息，失败不影响生成 */ }
+}
+$("#logoutBtn").onclick = async () => {
+  try { await fetch("/api/auth/logout", { method: "POST" }); } catch(e){}
+  location.href = BASE + "/login";
+};
+const _appVerEl = $("#appVer");
+if (_appVerEl && window.__VERSION__) _appVerEl.textContent = window.__VERSION__;
+initUserChip();
 
 renderExamples();
 renderHistory();
@@ -1798,7 +1863,7 @@ function showResult(){
   recordHistory(d);
 }
 
-// 结果区推广提示：作品来自已配置推广示例时给一个轻量出口，其余情况隐藏
+// 结果区推广提示：作品来自品牌联名示例（如 BestNav）时给一个轻量出口，其余情况隐藏
 function renderPromoNote() {
   const el = $("#promoNote");
   if (!el) return;
