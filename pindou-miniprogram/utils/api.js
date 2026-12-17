@@ -1,5 +1,5 @@
 /**
- * 拼豆图纸实验室 —— 云端 API 封装
+ * 1K拼豆图纸实验室 —— 云端 API 封装
  *
  * 后端：FastAPI。自行填写已备案的 HTTPS 服务域名。
  * 微信小程序要求 request / uploadFile / downloadFile 合法域名均为已备案 HTTPS 域名，

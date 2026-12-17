@@ -1,4 +1,4 @@
-# pindou-lab 拼豆图纸实验室 —— CloudBase 云托管（容器型）镜像
+# pindou-lab 1K拼豆图纸实验室 —— CloudBase 云托管（容器型）镜像
 # 基础镜像选 slim，减少体积与攻击面；Python 3.11 与 requirements.txt 中的科学计算轮兼容
 FROM python:3.11-slim
 

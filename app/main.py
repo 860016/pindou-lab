@@ -57,7 +57,7 @@ def app_version() -> str:
                 pass
     return APP_VERSION
 
-app = FastAPI(title="拼豆图纸实验室")
+app = FastAPI(title="1K拼豆图纸实验室")
 # 最外层中间件：统一网关前缀剥离 + 登录校验（/out 下的用户文件也由它保护）
 app.add_middleware(AuthMiddleware)
 app.include_router(auth.router)

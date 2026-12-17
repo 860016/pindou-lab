@@ -5,7 +5,7 @@
     <view class="brand">
       <view class="logo"><i></i><i></i><i></i><i></i></view>
       <view class="brand-text">
-        <text class="title">拼豆图纸实验室</text>
+        <text class="title">1K拼豆图纸实验室</text>
         <text class="subtitle">CIEDE2000 色差 · 真实厂商色卡</text>
       </view>
     </view>
@@ -317,5 +317,5 @@
     </view>
   </view>
 
-  <view class="footer">真实色号 · 可复现 · 拼豆图纸实验室</view>
+  <view class="footer">真实色号 · 可复现 · 1K拼豆图纸实验室</view>
 </view>
