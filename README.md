@@ -35,7 +35,6 @@ app/
   static/            单文件前端与示例图
 data/palettes/       真实色卡 CSV
 cloudfunctions/      可选 AI 代理云函数
-pindou-miniprogram/  微信小程序端
 bench*.py            消融实验脚本
 ```
 

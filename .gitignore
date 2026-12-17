@@ -21,6 +21,7 @@ data/redraw.json
 
 # 不纳入开源仓库的目录
 pindou-site/
+pindou-miniprogram/
 
 # 本地工具与私有配置
 .workbuddy/
