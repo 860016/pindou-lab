@@ -13,7 +13,7 @@
                        只有 fnos 部署才会启用「飞牛账号一键登录」相关入口与接口
 - PINDou_AUTH_MODE      local（默认）| none（关闭鉴权，仅可信内网）
 - PINDou_TRUST_GATEWAY  1 时信任网关用户头（只给监听 app.sock 的进程开）
-- PINDou_GATEWAY_PREFIX 统一网关前缀，默认 /app/pindou-lab
+- PINDou_GATEWAY_PREFIX 统一网关前缀，默认 /app/top.bestu.pd
 - PINDou_SESSION_DAYS   会话有效期（天），默认 30
 """
 from __future__ import annotations
@@ -40,7 +40,7 @@ DEPLOY = (os.environ.get("PINDou_DEPLOY") or "docker").strip().lower()
 if DEPLOY not in ("fnos", "docker"):
     DEPLOY = "docker"
 TRUST_GATEWAY = os.environ.get("PINDou_TRUST_GATEWAY", "0") == "1"
-GATEWAY_PREFIX = (os.environ.get("PINDou_GATEWAY_PREFIX") or "/app/pindou-lab").rstrip("/")
+GATEWAY_PREFIX = (os.environ.get("PINDou_GATEWAY_PREFIX") or "/app/top.bestu.pd").rstrip("/")
 try:
     SESSION_DAYS = max(1, int(os.environ.get("PINDou_SESSION_DAYS", "30") or 30))
 except ValueError:
