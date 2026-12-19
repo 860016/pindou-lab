@@ -1008,7 +1008,7 @@
     <span>友链</span>
     <a data-promo="bestnav" href="https://nav.bestu.top/?utm_source=pindou-lab&utm_medium=footer&utm_campaign=bestnav" target="_blank" rel="noopener sponsored" title="BestNav：开源自托管的浏览器首页与智能控制台，支持飞牛 / 群晖 / Docker 一键部署">BestNav Pro · 浏览器首页与智能控制台</a>
   </div>
-  <div class="app-ver">1K拼豆图纸实验室 · 版本 v<span id="appVer">1.2.8</span></div>
+  <div class="app-ver">1K拼豆图纸实验室 · 版本 v<span id="appVer">1.2.9</span></div>
 </footer>
 
 <div class="modal" id="modal">
@@ -1117,7 +1117,7 @@
 <script>
 const $ = s => document.querySelector(s);
 // ===== 网关前缀与登录态 =====
-// 统一网关下页面挂在 /app/top.bestu.pd 前缀下：根路径请求自动补前缀；会话失效（401）回登录页
+// 统一网关下页面挂在 /app/top-bestu-pd 前缀下：根路径请求自动补前缀；会话失效（401）回登录页
 const BASE = (window.__BASE__ || "").replace(/\/$/, "");
 const _rawFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {

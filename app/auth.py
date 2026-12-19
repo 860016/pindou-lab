@@ -13,7 +13,8 @@
                        只有 fnos 部署才会启用「飞牛账号一键登录」相关入口与接口
 - PINDou_AUTH_MODE      local（默认）| none（关闭鉴权，仅可信内网）
 - PINDou_TRUST_GATEWAY  1 时信任网关用户头（只给监听 app.sock 的进程开）
-- PINDou_GATEWAY_PREFIX 统一网关前缀，默认 /app/top.bestu.pd
+- PINDou_GATEWAY_PREFIX 统一网关前缀，默认 /app/top-bestu-pd
+                       （飞牛会把包名 top.bestu.pd 的点号规范成连字符，网关入口是 /app/top-bestu-pd/）
 - PINDou_SESSION_DAYS   会话有效期（天），默认 30
 """
 from __future__ import annotations
@@ -40,7 +41,11 @@ DEPLOY = (os.environ.get("PINDou_DEPLOY") or "docker").strip().lower()
 if DEPLOY not in ("fnos", "docker"):
     DEPLOY = "docker"
 TRUST_GATEWAY = os.environ.get("PINDou_TRUST_GATEWAY", "0") == "1"
-GATEWAY_PREFIX = (os.environ.get("PINDou_GATEWAY_PREFIX") or "/app/top.bestu.pd").rstrip("/")
+GATEWAY_PREFIX = (os.environ.get("PINDou_GATEWAY_PREFIX") or "/app/top-bestu-pd").rstrip("/")
+# 兼容列表：正式网关路径（连字符）优先；历史/手填的点号路径也接受，避免 404
+_GATEWAY_PREFIXES = tuple(dict.fromkeys(
+    p for p in (GATEWAY_PREFIX, "/app/top-bestu-pd", "/app/top.bestu.pd") if p
+))
 try:
     SESSION_DAYS = max(1, int(os.environ.get("PINDou_SESSION_DAYS", "30") or 30))
 except ValueError:
@@ -350,9 +355,11 @@ class AuthMiddleware:
 
         path = scope.get("path") or "/"
         prefix = ""
-        if GATEWAY_PREFIX and (path == GATEWAY_PREFIX or path.startswith(GATEWAY_PREFIX + "/")):
-            prefix = GATEWAY_PREFIX
-            path = path[len(GATEWAY_PREFIX):] or "/"
+        for cand in _GATEWAY_PREFIXES:
+            if path == cand or path.startswith(cand + "/"):
+                prefix = cand
+                path = path[len(cand):] or "/"
+                break
 
         scope = dict(scope)
         scope["path"] = path

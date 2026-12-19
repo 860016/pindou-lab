@@ -12,7 +12,7 @@ DATA_ROOT 由环境变量 ``PINDou_DATA_DIR`` 指定：
 - Docker：``/data``（挂卷）；
 - 本地开发 / 云端未设置时：仓库的 ``out/`` 目录。
 
-网关前缀（如 ``/app/top.bestu.pd``）通过 ``base_path`` 上下文变量传给 URL 生成函数，
+网关前缀（如 ``/app/top-bestu-pd``）通过 ``base_path`` 上下文变量传给 URL 生成函数，
 这样接口返回的图片地址在直连端口和统一网关下都是可访问的。
 """
 from __future__ import annotations

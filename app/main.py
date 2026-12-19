@@ -38,7 +38,7 @@ OUT.mkdir(exist_ok=True)
 IRON_RENDER_VERSION = 2
 
 # 应用版本号（页面底部展示）：优先 PINDou_VERSION 环境变量 → FPK 包内 manifest → 此处兜底
-APP_VERSION = "1.2.8"
+APP_VERSION = "1.2.9"
 
 
 def app_version() -> str:
@@ -106,7 +106,7 @@ async def run_cpu(fn, *args):
 
 
 def _serve_html(filename: str) -> Response:
-    """返回单页 HTML，并把当前访问前缀与版本号注入页面（直连端口为空，统一网关为 /app/top.bestu.pd）。"""
+    """返回单页 HTML，并把当前访问前缀与版本号注入页面（直连端口为空，统一网关为 /app/top-bestu-pd）。"""
     html = (ROOT / "app" / "static" / filename).read_text(encoding="utf-8")
     base = workspace.base_path()
     inject = (f'<script>window.__BASE__ = {json.dumps(base)};'
