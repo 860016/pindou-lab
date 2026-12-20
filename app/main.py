@@ -38,7 +38,7 @@ OUT.mkdir(exist_ok=True)
 IRON_RENDER_VERSION = 2
 
 # 应用版本号（页面底部展示）：优先 PINDou_VERSION 环境变量 → FPK 包内 manifest → 此处兜底
-APP_VERSION = "1.2.10"
+APP_VERSION = "1.2.11"
 
 
 def app_version() -> str:
@@ -139,7 +139,8 @@ def serve_out(rest: str):
         base_dir = OUT.resolve()
         p = (base_dir / rest).resolve()
         if base_dir in p.parents and p.is_file():
-            return FileResponse(p)
+            # 榜单素材很少变动，允许浏览器缓存，避免每次打开都重新下载 4MB+ 图片
+            return FileResponse(p, headers={"Cache-Control": "public, max-age=86400"})
         return JSONResponse({"error": "文件不存在"}, status_code=404)
 
     if rest.startswith("users/"):
