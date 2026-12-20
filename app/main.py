@@ -38,7 +38,7 @@ OUT.mkdir(exist_ok=True)
 IRON_RENDER_VERSION = 2
 
 # 应用版本号（页面底部展示）：优先 PINDou_VERSION 环境变量 → FPK 包内 manifest → 此处兜底
-APP_VERSION = "1.2.9"
+APP_VERSION = "1.2.10"
 
 
 def app_version() -> str:

@@ -42,10 +42,25 @@ if DEPLOY not in ("fnos", "docker"):
     DEPLOY = "docker"
 TRUST_GATEWAY = os.environ.get("PINDou_TRUST_GATEWAY", "0") == "1"
 GATEWAY_PREFIX = (os.environ.get("PINDou_GATEWAY_PREFIX") or "/app/top-bestu-pd").rstrip("/")
-# 兼容列表：正式网关路径（连字符）优先；历史/手填的点号路径也接受，避免 404
-_GATEWAY_PREFIXES = tuple(dict.fromkeys(
-    p for p in (GATEWAY_PREFIX, "/app/top-bestu-pd", "/app/top.bestu.pd") if p
-))
+
+
+def _gateway_prefix_candidates() -> tuple[str, ...]:
+    """统一网关前缀候选。
+
+    飞牛网关把包名里的点号规范成连字符（top.bestu.pd → /app/top-bestu-pd），
+    但不同版本/入口的写法可能有差异。这里把显式配置、按 TRIM_APPNAME 推导的
+    连字符与点号写法都收进来，命中任意一个都能正确剥离前缀，避免 404。
+    """
+    cands = [GATEWAY_PREFIX]
+    appname = (os.environ.get("TRIM_APPNAME") or "").strip()
+    if appname:
+        cands += [f"/app/{appname.replace('.', '-')}", f"/app/{appname}"]
+    if DEPLOY == "fnos":
+        cands += ["/app/top-bestu-pd", "/app/top.bestu.pd"]
+    return tuple(dict.fromkeys(p.rstrip("/") for p in cands if p))
+
+
+_GATEWAY_PREFIXES = _gateway_prefix_candidates()
 try:
     SESSION_DAYS = max(1, int(os.environ.get("PINDou_SESSION_DAYS", "30") or 30))
 except ValueError:
