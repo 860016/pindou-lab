@@ -1,0 +1,155 @@
+[zh-cn]
+name = "1K拼豆图纸实验室"
+auth = "鲸鱼工作室"
+descript = "上传照片或图片，生成可施工的拼豆图纸：真实厂商色号（MARD / Hama / Perler / Artkal）、限定用色数、CIEDE2000 色差与全局优化、写实照片卡通化、熨烫效果模拟，支持带坐标可打印图纸及 SVG / PDF / CSV 导出与物料清单。数据保存在本机。"
+important = "可选「AI 重绘」为联网功能：仅在您主动点击时把所选图片上传至腾讯云函数 ai-hunyuan 处理；不点击则不外传。其余生成、预览、导出均在本机容器内完成。"
+
+[zh-hk]
+name = "1K拼豆图纸实验室"
+auth = "鲸鱼工作室"
+descript = "上传照片或图片，生成可施工的拼豆图纸：真实厂商色号（MARD / Hama / Perler / Artkal）、限定用色数、CIEDE2000 色差与全局优化、写实照片卡通化、熨烫效果模拟，支持带坐标可打印图纸及 SVG / PDF / CSV 导出与物料清单。数据保存在本机。"
+important = "可选「AI 重绘」为联网功能：仅在您主动点击时把所选图片上传至腾讯云函数 ai-hunyuan 处理；不点击则不外传。其余生成、预览、导出均在本机容器内完成。"
+
+[en-us]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[ko-kr]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[ja-jp]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[de-de]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[fr-fr]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[it-it]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[es-es]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[hu-hu]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[pl-pl]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[ru-ru]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[tr-tr]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[pt-pt]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[cs-cz]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[da-dk]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[nl-nl]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[nb-no]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[sv-se]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[el-gr]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[ro-ro]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[th-th]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[vi-vn]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[id-id]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[ar-sa]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."
+
+[he-il]
+name = "1K Perler Bead Pattern Lab"
+auth = "Whale Studio"
+descript = "Turn photos or images into buildable perler bead patterns with real brand palettes (MARD / Hama / Perler / Artkal), color-count limits, CIEDE2000 matching and global optimization, cartoonization, ironing simulation, printable charts with coordinates, and SVG / PDF / CSV export with a parts list. Data stays on your NAS."
+important = "Optional AI Redraw is an online feature: only when you click it is the selected image sent to the Tencent Cloud function ai-hunyuan. Without clicking, nothing is uploaded. All other generation, preview and export run locally in the container."

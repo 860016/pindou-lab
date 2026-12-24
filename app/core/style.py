@@ -30,6 +30,16 @@ except Exception:          # 缺 cv2 时只能跑 flat
     cv2 = None
 
 
+def _seed_kmeans() -> None:
+    """固定 cv2.kmeans 的随机种子：KMEANS_PP_CENTERS 每次结果不同，
+    同一张图重复生成会出现「有时去背正常、有时大片留白」的漂移。"""
+    if cv2 is not None:
+        try:
+            cv2.setRNGSeed(12345)
+        except Exception:
+            pass
+
+
 @dataclass(frozen=True)
 class Style:
     key: str
@@ -102,6 +112,7 @@ def _background_colors(rgb: np.ndarray, k: int = 5) -> list[np.ndarray]:
     X, tag = np.concatenate(parts), np.concatenate(tags)
 
     crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 12, 0.5)
+    _seed_kmeans()
     _, labels, centers = cv2.kmeans(X, k, None, crit, 3, cv2.KMEANS_PP_CENTERS)
     labels = labels.ravel()
 
@@ -169,6 +180,7 @@ def _background_mask(rgb: np.ndarray, tol: float = 9.0) -> np.ndarray | None:
         px = lab[bg]
         step = max(1, len(px) // 30000)
         crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 14, 0.3)
+        _seed_kmeans()
         _, _, c2 = cv2.kmeans(px[::step].astype(np.float32), 8, None, crit, 3,
                               cv2.KMEANS_PP_CENTERS)
         de2 = dist_to(c2)
@@ -392,6 +404,7 @@ def _lineart(rgb: np.ndarray, grid_w: int, colors: int = 10) -> tuple[np.ndarray
     X = rgb_to_lab(small).reshape(-1, 3).astype(np.float32)
     K = int(np.clip(round(colors), 4, 24))
     crit = (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 30, 0.2)
+    _seed_kmeans()
     _, lab, cen = cv2.kmeans(X, K, None, crit, 4, cv2.KMEANS_PP_CENTERS)
     labmap = lab.ravel().reshape(gh, gw)
 

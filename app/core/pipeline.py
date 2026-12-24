@@ -69,7 +69,21 @@ def load_image(data: bytes) -> Image.Image:
         img = img.convert("RGBA")
         bg = Image.new("RGBA", img.size, (255, 255, 255, 255))
         img = Image.alpha_composite(bg, img)
-    return img.convert("RGB")
+    img = img.convert("RGB")
+
+    # ARM 低配 NAS 防护：限制输入分辨率。
+    # 成品最多几十格，长边 2400px 时每格仍有充足采样，画质无感损失；
+    # 但可把 numpy/scipy/cv2 的中间数组与原生调用开销压低一个数量级，
+    # 避免超大图把内存打满、触发 OOM killer 杀掉 uvicorn 进程（表现为 502）。
+    max_side = 2400
+    w, h = img.size
+    if max(w, h) > max_side:
+        scale = max_side / float(max(w, h))
+        img = img.resize(
+            (max(1, int(round(w * scale))), max(1, int(round(h * scale)))),
+            Image.Resampling.LANCZOS,
+        )
+    return img
 
 
 def _sharpen(img: Image.Image, amount: float) -> Image.Image:
@@ -111,8 +125,26 @@ def _preprocess_subject(img: Image.Image, p: Params) -> tuple[Image.Image, dict,
             img, info, mask = crop_to_subject(img, mask, white_bg=True)
             info["engine"] = engine
         else:
-            img = remove_background(img, mask)
-            info = {"applied": True, "engine": engine, "mode": "remove_bg"}
+            # 去背质量护栏：删掉大半画面、或主体横贯左右边界时，分割多半不可靠
+            # （浅色主体被当背景吃掉只剩彩色边缘、复杂场景只剩主体悬在大片留白上）。
+            # 宁可保留原图，也不输出「大面积白」的半成品。
+            mh, mw = mask.shape
+            subj_frac = float(mask.mean())
+            left = float(mask[:, 0].mean()) if mw else 0.0
+            right = float(mask[:, -1].mean()) if mw else 0.0
+            if subj_frac < 0.45:
+                info = {
+                    "applied": False, "engine": engine,
+                    "reason": "背景占比过大（会留空超过一半画面），已保留原图",
+                }
+            elif min(left, right) > 0.30:
+                info = {
+                    "applied": False, "engine": engine,
+                    "reason": "主体横贯画面，疑似分割错误，已保留原图",
+                }
+            else:
+                img = remove_background(img, mask)
+                info = {"applied": True, "engine": engine, "mode": "remove_bg"}
         if info.get("applied") and mask is not None:
             bg_mask = ~mask
 

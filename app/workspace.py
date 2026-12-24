@@ -76,7 +76,9 @@ def files_dir() -> Path:
 def calib_dir() -> Path:
     uid = _user_id.get()
     if uid is None:
-        d = ROOT / "data" / "calibration"
+        # 关闭鉴权（如 TOS/Docker 版 PINDou_AUTH_MODE=none）时校准值同样应落在
+        # DATA_ROOT（持久化卷）内，而不是镜像内只读的 ROOT/data/calibration
+        d = DATA_ROOT / "calibration"
     else:
         d = DATA_ROOT / "users" / str(uid) / "calibration"
     d.mkdir(parents=True, exist_ok=True)

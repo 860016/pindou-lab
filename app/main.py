@@ -14,6 +14,16 @@ import time
 import uuid
 from pathlib import Path
 
+# ARM 低配 NAS 防护：必须在 import numpy 之前设置。
+# numpy/scipy 走 OpenBLAS、cv2 走 OpenMP；在 ARM 小核 + 有限内存的环境里，
+# 默认开满线程会放大内存峰值并可能直接触发原生崩溃（Python try/except 抓不到，
+# 表现为 uvicorn 进程退出、网关 502）。生成本身只有几十格，单线程足够。
+for _thread_var in (
+    "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
+    "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS",
+):
+    os.environ.setdefault(_thread_var, "1")
+
 import numpy as np
 from fastapi import FastAPI, File, Form, Query, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response
@@ -38,7 +48,7 @@ OUT.mkdir(exist_ok=True)
 IRON_RENDER_VERSION = 2
 
 # 应用版本号（页面底部展示）：优先 PINDou_VERSION 环境变量 → FPK 包内 manifest → 此处兜底
-APP_VERSION = "1.2.12"
+APP_VERSION = "1.2.19"
 
 
 def app_version() -> str:
@@ -57,7 +67,101 @@ def app_version() -> str:
                 pass
     return APP_VERSION
 
+# ---------- 统一网关进程：重 CPU 端点转发到本机端口进程 ----------
+# 背景（ARM 审核 502 修复）：
+#   启动脚本同时拉起两个 uvicorn：端口进程（PINDou_TRUST_GATEWAY=0，监听 0.0.0.0:PORT）
+#   与网关进程（PINDou_TRUST_GATEWAY=1，监听 app.sock）。两者加载同一份 app。
+#   飞牛桌面入口走网关进程，如果让网关进程直接跑 /api/generate，numpy/scipy/cv2
+#   的原生库在 ARM 上的崩溃或内存峰值会直接杀掉网关进程 —— 网关进程一退出，
+#   飞牛统一网关就返回 502，整个桌面入口不可用。
+# 处理：给网关进程设置 PINDou_FORWARD_PORT 后，重 CPU 端点在本进程内直接转发到
+#   127.0.0.1:PORT，由端口进程执行；网关进程本身不再触碰重计算，因此不会再因
+#   生成而退出。端口进程未设置该变量，行为完全不变（局域网直连仍可直接生成）。
+# 转发放在 AuthMiddleware 之后（内层）——前缀已剥离、会话已校验，路径是干净的
+#   /api/xxx；cookie 与 X-Trim-* 头原样透传，端口进程靠共享 SQLite 识别同一用户。
+class _HeavyTaskForwardMiddleware:
+    # 会进入 numpy/scipy/cv2 原生代码的端点；其余（登录、静态、查询）仍本地处理
+    HEAVY_PATHS = frozenset({
+        "/api/generate", "/api/compare", "/api/analyze", "/api/iron",
+        "/api/scan", "/api/import", "/api/palette/import", "/api/redraw",
+    })
+
+    def __init__(self, inner):
+        self.inner = inner
+        try:
+            self.port = int(os.environ.get("PINDou_FORWARD_PORT", "0") or 0)
+        except ValueError:
+            self.port = 0
+
+    async def __call__(self, scope, receive, send):
+        if (scope.get("type") != "http" or not self.port
+                or (scope.get("path") or "").rstrip("/") not in self.HEAVY_PATHS):
+            await self.inner(scope, receive, send)
+            return
+        await self._forward(scope, receive, send)
+
+    async def _forward(self, scope, receive, send):
+        import http.client
+        # 收集原始请求体（图片上传；一般几 MB）
+        chunks: list[bytes] = []
+        while True:
+            msg = await receive()
+            if msg["type"] == "http.disconnect":
+                return
+            chunk = msg.get("body", b"")
+            if chunk:
+                chunks.append(chunk)
+            if not msg.get("more_body", False):
+                break
+        body = b"".join(chunks)
+
+        target = (scope.get("path") or "/") + (
+            "?" + scope["query_string"].decode("latin-1") if scope.get("query_string") else ""
+        )
+        headers = {}
+        for k, v in scope.get("headers") or []:
+            key = k.decode("latin-1")
+            if key.lower() in ("host", "content-length", "connection", "accept-encoding"):
+                continue
+            headers[key] = v.decode("latin-1")
+        headers["Host"] = f"127.0.0.1:{self.port}"
+        # 把网关前缀透传给端口进程：生成结果里的预览/导出 URL 需要带上
+        # /app/top-bestu-pd 前缀，浏览器在统一网关路径下才取得到图。
+        headers["X-Pindou-Base-Path"] = workspace.base_path()
+
+        # 同步 HTTP 调用放到线程池，避免阻塞事件循环（不 import 重计算库）
+        def do_forward():
+            conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=300)
+            try:
+                conn.request(scope.get("method", "POST"), target, body=body, headers=headers)
+                resp = conn.getresponse()
+                payload = resp.read()
+                out_headers = [
+                    (k.encode("latin-1"), v.encode("latin-1"))
+                    for k, v in resp.getheaders()
+                    if k.lower() not in ("transfer-encoding", "connection", "content-length")
+                ]
+                return resp.status, out_headers, payload
+            finally:
+                conn.close()
+
+        try:
+            status, out_headers, payload = await asyncio.to_thread(do_forward)
+        except Exception as exc:  # noqa: BLE001
+            status = 503
+            out_headers = [(b"content-type", b"application/json; charset=utf-8")]
+            payload = json.dumps(
+                {"error": "生成服务暂时不可用，请稍后重试", "detail": str(exc)[:200]}
+            ).encode("utf-8")
+        await send({"type": "http.response.start", "status": status, "headers": out_headers})
+        await send({"type": "http.response.body", "body": payload})
+
+
 app = FastAPI(title="1K拼豆图纸实验室")
+# 内层中间件：网关进程把重 CPU 端点转发到端口进程（端口进程未设转发端口则直通）。
+# Starlette 后 add 的中间件在最外层，因此先加转发、再加鉴权，确保转发看到的是
+# 鉴权中间件已剥离网关前缀、已校验会话后的干净路径 /api/xxx。
+app.add_middleware(_HeavyTaskForwardMiddleware)
 # 最外层中间件：统一网关前缀剥离 + 登录校验（/out 下的用户文件也由它保护）
 app.add_middleware(AuthMiddleware)
 app.include_router(auth.router)
@@ -657,7 +761,9 @@ def _mk_params(
 ) -> Params:
     """把表单/接口入参收敛成一个 Params，generate 与 compare 共用，避免两处口径漂移。"""
     return Params(
-        target_width=width,
+        # 目标格数上限与前端滑杆 / grid_size 一致（200）：此前误收窄到 96，
+        # 用户设 110 格会被悄悄截成 96 格，细节变糊。这里只防异常超大值。
+        target_width=max(8, min(200, int(width))),
         brand=brand if brand in BRANDS else "mard",
         max_colors=max(4, min(60, colors)),
         lam=max(0.0, min(3.0, lam)),

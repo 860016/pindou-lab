@@ -80,9 +80,12 @@ def db_path():
 
 @contextmanager
 def _db():
-    conn = sqlite3.connect(str(db_path()), timeout=10)
+    # busy_timeout 让并发写入等待锁释放而不是立刻抛 "database is locked"。
+    # 飞牛启动脚本会并行拉起端口进程与网关进程，两者共享同一个 SQLite 文件。
+    conn = sqlite3.connect(str(db_path()), timeout=30)
     conn.row_factory = sqlite3.Row
     try:
+        conn.execute("PRAGMA busy_timeout=30000")
         yield conn
         conn.commit()
     except Exception:
@@ -92,9 +95,20 @@ def _db():
         conn.close()
 
 
-def init_db() -> None:
+def _init_db_once() -> None:
     with _db() as c:
-        c.execute("PRAGMA journal_mode=WAL")
+        # journal_mode 切换需要独占锁，两个进程同时切会互相冲突。
+        # 先读当前模式：已经是 WAL 就跳过，避免无谓的独占锁申请。
+        try:
+            mode = c.execute("PRAGMA journal_mode").fetchone()[0]
+        except Exception:  # noqa: BLE001
+            mode = None
+        if str(mode).lower() != "wal":
+            try:
+                c.execute("PRAGMA journal_mode=WAL")
+            except sqlite3.OperationalError:
+                # 另一个进程正在切换/占用：它完成后本库就是 WAL，忽略即可
+                pass
         c.execute(
             """
             CREATE TABLE IF NOT EXISTS users (
@@ -125,6 +139,26 @@ def init_db() -> None:
             """
         )
         c.execute("CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id)")
+
+
+def init_db() -> None:
+    """建表初始化。
+
+    端口进程与网关进程并行启动时都会 import 本模块并调用 init_db；
+    即便有 busy_timeout，极端情况下仍可能撞上锁。这里做有限重试，
+    保证任一进程都不会因为初始化建表失败而直接退出（那正是 502 的根因）。
+    """
+    last_exc: Exception | None = None
+    for attempt in range(10):
+        try:
+            _init_db_once()
+            return
+        except sqlite3.OperationalError as exc:
+            last_exc = exc
+            time.sleep(0.2 * (attempt + 1))
+    # 重试仍失败：仅告警，不阻断进程启动。运行期 _db() 有 busy_timeout，
+    # 表结构在任一进程成功后即存在，本进程后续请求仍可正常工作。
+    print(f"[auth] 警告：init_db 未能完成（{last_exc}），将继续启动", flush=True)
 
 
 init_db()
@@ -375,6 +409,16 @@ class AuthMiddleware:
                 prefix = cand
                 path = path[len(cand):] or "/"
                 break
+        if not prefix:
+            # 网关进程把重任务转发到端口进程时，前缀已在网关层从 path 剥离，
+            # 由内部头 X-Pindou-Base-Path 透传原始前缀；否则端口进程生成的
+            # 预览/导出 URL 会缺少 /app/xxx 前缀，浏览器在网关路径下取不到图。
+            for hk, hv in (scope.get("headers") or []):
+                if hk.lower() == b"x-pindou-base-path":
+                    hp = hv.decode("latin-1").strip().rstrip("/")
+                    if hp.startswith("/app/"):
+                        prefix = hp
+                    break
 
         scope = dict(scope)
         scope["path"] = path
