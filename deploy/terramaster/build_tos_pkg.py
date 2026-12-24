@@ -9,8 +9,8 @@
     deploy/terramaster/pindou-lab-arm64/    (aarch64 源目录 + pindou-lab-arm64_aarch64.tar.gz + .sha256)
 
 规范见 skills/terramaster-tos-release/SKILL.md 与 references/package-spec.md。
-本地测试阶段镜像用 pindou-lab:<VERSION>；正式上架前把 compose 的 image 改为
-公开可匿名拉取的 Docker Hub 多架构镜像并重新打包。
+镜像用公开可匿名拉取的 Docker Hub 多架构镜像 winchtester/pindou-lab:<VERSION>
+（amd64 + arm64，TOS 自动选层）。
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 VERSION = sys.argv[1] if len(sys.argv) > 1 else "1.2.19"
 PUBLISHER = "鲸鱼工作室"
 PORT = 10789  # 位于 TOS 推荐区间 8000-19999，避开 BestNav 的 10788
-LOCAL_IMAGE = f"pindou-lab:{VERSION}"
+IMAGE = f"winchtester/pindou-lab:{VERSION}"
 
 # ---------------------------------------------------------------------------
 # 图标：项目正式 2×2 彩色拼豆造型（取自 app/static/index.html 的 favicon），
@@ -128,7 +128,7 @@ def build_compose(app_id: str, platform: str) -> str:
     return f"""version: "3.8"
 services:
   {app_id}:
-    image: {LOCAL_IMAGE}
+    image: {IMAGE}
     container_name: {app_id}
     hostname: {app_id}
     restart: unless-stopped
